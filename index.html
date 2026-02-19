@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Odkazy</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f7f7f7;
+        }
+        .category-btn, .image-btn {
+            display: block;
+            width: 250px;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+        }
+        .category-btn {
+            background: #e0e0e0;
+        }
+        .category-btn:hover {
+            background: #d5d5d5;
+        }
+        .image-btn {
+            background: #ffffff;
+            border: 1px solid #ccc;
+        }
+        .image-btn:hover {
+            background: #f0f0f0;
+        }
+        .category-content {
+            margin-left: 20px;
+            display: none;
+        }
+
+        /* Media viewer */
+        #viewer {
+            display: none;
+            margin-top: 25px;
+        }
+        #viewer video, #viewer img, #viewer iframe {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+        }
+        #backBtn {
+            margin-bottom: 15px;
+            padding: 8px 14px;
+            background: #ccc;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #backBtn:hover {
+            background: #bbb;
+        }
+    </style>
+
+    <script>
+        function toggle(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === "block") ? "none" : "block";
+        }
+
+        function normalizeDiscordURL(url) {
+            if (url.includes("cdn.discordapp.com")) {
+                return url.replace("cdn.discordapp.com", "media.discordapp.net");
+            }
+            return url;
+        }
+
+        function isOneDrive(url) {
+            return url.includes("sharepoint.com") || url.includes("onedrive.live.com");
+        }
+
+        function extractOneDriveEmbed(url) {
+            if (url.includes("embed.aspx")) return url;
+            return url + "&embed=%7B%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D";
+        }
+
+        function openMedia(url) {
+        openedCategories = {};
+        document.querySelectorAll(".category-content").forEach(el => {
+            openedCategories[el.id] = el.style.display === "block";
+        });
+            url = normalizeDiscordURL(url);
+
+            // Hide categories
+            document.querySelectorAll(".category-btn, .category-content, h1")
+                .forEach(e => e.style.display = "none");
+
+            const viewer = document.getElementById("viewer");
+            const video = document.getElementById("viewerVideo");
+            const img = document.getElementById("viewerImg");
+            const iframe = document.getElementById("viewerFrame");
+
+            // reset
+            video.style.display = "none";
+            img.style.display = "none";
+            iframe.style.display = "none";
+            video.pause();
+            video.src = "";
+            img.src = "";
+            iframe.src = "";
+
+            if (isOneDrive(url)) {
+                iframe.src = extractOneDriveEmbed(url);
+                iframe.style.display = "block";
+            } else if (url.endsWith(".mp4")) {
+                video.src = url;
+                video.style.display = "block";
+                video.play();
+            } else {
+                img.src = url;
+                img.style.display = "block";
+            }
+
+            viewer.style.display = "block";
+
+    url = normalizeDiscordURL(url);
+        }
+
+function backToMenu() {
+    // schovat viewer
+    const viewer = document.getElementById("viewer");
+    viewer.style.display = "none";
+
+    // zobrazit všechny tlačítka kategorií a nadpis
+    document.querySelectorAll(".category-btn, h1")
+        .forEach(e => e.style.display = "block");
+
+    // obnovit stav otevřených kategorií
+    document.querySelectorAll(".category-content").forEach(el => {
+        el.style.display = openedCategories[el.id] ? "block" : "none";
+    });
+
+    // zastavit video, pokud běží
+    const video = document.getElementById("viewerVideo");
+    video.pause();
+}
+
+    </script>
+</head>
+
+<body>
+
+<h1>Odkazy</h1>
+
+<!-- Kategorie 1 -->
+<button class="category-btn" onclick="toggle('cat1')">1. Gantův Chart</button>
+<div id="cat1" class="category-content">
+    <button class="image-btn" onclick="window.open('https://docs.google.com/spreadsheets/d/1niIIbNABUMlbP-pAsOoMxuZbSuUlZzmflkutbNqgfWA/edit?usp=sharing')">Odkaz</button>
+</div>
+
+<!-- Kategorie 2 -->
+<button class="category-btn" onclick="toggle('cat2')">2. Model postavy</button>
+<div id="cat2" class="category-content">
+    <button class="image-btn" onclick="openMedia('1.png')">Obrázek 1</button>
+    <button class="image-btn" onclick="openMedia('2.png')">Obrázek 2</button>
+    <button class="image-btn" onclick="openMedia('3.png')">Obrázek 3</button>
+    <button class="image-btn" onclick="window.open('https://ghbcz-my.sharepoint.com/:v:/g/personal/2030avanek_ghb_cz/IQBj68kRA-K8SIxcED49UZ-tAcpAO5jlfUvuGD07mMXzLNk?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Eu3UtY')">Video 1</button>
+</div>
+
+<!-- Kategorie 3 -->
+<button class="category-btn" onclick="toggle('cat3')">3. Model enemáka</button>
+<div id="cat3" class="category-content">
+    <button class="image-btn" onclick="openMedia('4.png')">Obrázek 1</button>
+    <button class="image-btn" onclick="openMedia('5.png')">Obrázek 2</button>
+    <button class="image-btn" onclick="openMedia('6.png')">Obrázek 3</button>
+</div>
+
+<!-- Kategorie 4 -->
+<button class="category-btn" onclick="toggle('cat4')">4. Splash screen</button>
+<div id="cat4" class="category-content">
+    <button class="image-btn" onclick="openMedia('7.png')">Obrázek 1</button>
+</div>
+
+<!-- Kategorie 5 -->
+<button class="category-btn" onclick="toggle('cat5')">5. Layout světa</button>
+<div id="cat5" class="category-content">
+    <button class="image-btn" onclick="openMedia('8.png')">Obrázek 1</button>
+</div>
+
+<!-- Kategorie 6 -->
+<button class="category-btn" onclick="toggle('cat6')">6. Modely zbraní</button>
+<div id="cat6" class="category-content">
+    <button class="image-btn" onclick="openMedia('9.png')">Obrázek 1</button>
+    <button class="image-btn" onclick="openMedia('10.png')">Obrázek 2</button>
+    <button class="image-btn" onclick="openMedia('11.png')">Obrázek 3</button>
+    <button class="image-btn" onclick="openMedia('12.png')">Obrázek 4</button>
+    <button class="image-btn" onclick="openMedia('13.png')">Obrázek 5</button>
+</div>
+
+<!-- Viewer -->
+<div id="viewer">
+    <button id="backBtn" onclick="backToMenu()">⬅ Zpět</button>
+    <br>
+    <video id="viewerVideo" controls></video>
+    <img id="viewerImg">
+    <iframe id="viewerFrame" width="100%" height="500" frameborder="0" allowfullscreen></iframe>
+</div>
+
+</body>
+</html>
